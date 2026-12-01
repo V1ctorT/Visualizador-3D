@@ -4,6 +4,7 @@ from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 from time import perf_counter
 from PIL import Image, ImageTk
+#Archivos para la carga y renderizado
 from lector_obj import cargar_obj
 from renderizador import renderizar, MODOS
 from animacion import FPS, TOTAL, pose
@@ -15,6 +16,7 @@ class Visualizador:
         ventana.title('Visualizador 3D | Renderizado por software')
         ventana.resizable(False, False)
         self.ancho, self.alto = 480, 360
+        #Cargamos un modelo por defecto
         self.modelo = cargar_obj(Path(__file__).parent / 'modelos' / 'esfera.obj')
         self.nombre = 'esfera.obj'
         self.modo = tk.StringVar(value='Lambert')
