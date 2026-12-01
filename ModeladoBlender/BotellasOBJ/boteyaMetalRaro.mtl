@@ -1,0 +1,14 @@
+# Blender 5.1.0 MTL File: 'boteya.blend'
+# www.blender.org
+
+newmtl Material.004
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../MetalMate/Poliigon_MetalPaintedMatte_7037_BaseColor.jpg
+map_Ns ../MetalMate/Poliigon_MetalPaintedMatte_7037_Roughness.jpg
+map_refl ../MetalMate/Poliigon_MetalPaintedMatte_7037_Metallic.jpg
+map_Bump -bm 1.000000 ../MetalMate/Poliigon_MetalPaintedMatte_7037_Normal.png
