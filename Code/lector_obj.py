@@ -77,19 +77,25 @@ def cargar_obj(ruta):
         raise ValueError('El OBJ debe contener vértices y caras.')
     v = preparar_objeto(np.asarray(vertices, dtype=float))
     f = np.asarray(caras, dtype=int); ni = np.asarray(ids_normales, dtype=int)
+    
+    #Calculo de normales
     cruz = np.cross(v[f[:,1]]-v[f[:,0]], v[f[:,2]]-v[f[:,0]])
     validas = np.linalg.norm(cruz, axis=1)>1e-12
     f, ni, cruz = f[validas], ni[validas], cruz[validas]
     if not len(f):
         raise ValueError('No hay triángulos válidos.')
+
     # Si faltan vn, promedia normales de las caras adyacentes ponderadas por área.
     acumuladas = np.zeros_like(v)
     for k in range(3):
         np.add.at(acumuladas, f[:,k], cruz)
     ns = normalizar(acumuladas)[f]
+    #Si la suma de las normales se anulan, se usa la normal de la cara
     for k in range(3):
         sin_normal = np.linalg.norm(ns[:,k], axis=1)<1e-12
         ns[sin_normal,k] = normalizar(cruz[sin_normal])
+
+    #Uso de vn originales del archivo OBJ cuando existen y son validas
     if normales:
         originales = normalizar(np.asarray(normales, dtype=float))
         mascara = ni >= 0
