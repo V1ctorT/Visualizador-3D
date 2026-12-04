@@ -8,6 +8,7 @@ from PIL import Image, ImageTk
 from lector_obj import cargar_obj
 from renderizador import renderizar, MODOS
 from animacion import FPS, TOTAL, pose
+import math
 
 
 class Visualizador:
@@ -27,6 +28,8 @@ class Visualizador:
         self.inicio = perf_counter()
         self.actualizando = False
         self.foto = None
+        self.ultimo_frame = None
+        self.fps_reales = 0.0
         panel = ttk.Frame(ventana, padding=12); panel.grid(row=0,column=0,sticky='ns')
         ttk.Label(panel,text='Visualizador 3D',font=('TkDefaultFont',14,'bold')).pack(anchor='w',pady=(0,10))
         ttk.Button(panel,text='Abrir archivo OBJ',command=self.abrir).pack(fill='x')
@@ -100,7 +103,7 @@ class Visualizador:
         self.lienzo.configure(image=self.foto)
         
         ms = (perf_counter() - comienzo) * 1000
-        fps = 1000.0 / ms if ms > 0 else 0
+        fps = self.fps_reales
 
         self.info.configure(
             text=f'{self.nombre} | '
@@ -113,13 +116,30 @@ class Visualizador:
 
     def tick(self):
         if self.animar.get():
-            # Usa tiempo real: si el CPU tarda más de 41.67 ms, omite poses
-            # atrasadas para conservar el periodo de 5 segundos.
-            n = int((perf_counter()-self.inicio)*FPS)%TOTAL
-            if n != self.fotograma:
-                self.fijar_fotograma(n)
-                self.dibujar()
-        self.ventana.after(4 if self.animar.get() else 40,self.tick)
+
+            ahora = perf_counter()
+            intervalo = 1.0 / FPS
+
+            if (self.ultimo_frame is None or
+                    ahora - self.ultimo_frame >= intervalo):
+
+                n = int((ahora - self.inicio) * FPS) % TOTAL
+
+                if n != self.fotograma:
+
+                    if self.ultimo_frame is not None:
+                        self.fps_reales = 1.0 / (ahora - self.ultimo_frame)
+
+                    self.ultimo_frame = ahora
+
+                    self.fijar_fotograma(n)
+                    self.dibujar()
+
+        else:
+            self.ultimo_frame = None
+            self.fps_reales = 0.0
+
+        self.ventana.after(1, self.tick)
 
 
 def iniciar():
